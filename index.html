@@ -55,6 +55,18 @@ h1{margin:0;font-size:34px;letter-spacing:.5px}h1 .cn{color:var(--accent)}
 footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:14px}
 footer li{margin:5px 0}
 .empty{color:var(--muted);padding:40px 0;text-align:center}
+.checked{color:var(--muted);font-size:12.5px}
+.badge.form-direct{color:var(--green);border-color:#2c6e52}
+.badge.form-risk{color:var(--red);border-color:#6e2436}
+.risk .en-summary{display:block;margin-bottom:4px;color:var(--text)}
+.risk .orig-note{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.explainer{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:18px 0 4px}
+.explainer h2{margin:0 0 10px;font-size:18px}
+.explainer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.explainer .cols div{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--muted)}
+.explainer .cols b{display:block;color:var(--text);margin-bottom:4px}
+.toggle{border:1px solid var(--line);border-radius:999px;padding:7px 13px;color:var(--text)}
+.toggle input{accent-color:var(--red);width:16px;height:16px}
 @media(max-width:640px){h1{font-size:26px}.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -82,6 +94,15 @@ footer li{margin:5px 0}
 </div></header>
 
 <main class="wrap">
+  <section class="explainer" aria-label="account types explained">
+    <h2 data-i18n="exTitle">先分清四种买法：直充 / 成品号 / 共享拼车 / 短效号</h2>
+    <div class="cols">
+      <div><b data-i18n="exDirectT">✅ 直充（充自己的账号）</b><span data-i18n="exDirect">商家把会员充到你自己的账号上，聊天记录和资料都保留，不用换号。风险相对最低，价格通常也最高；仍要看商家是否靠谱、质保多久。</span></div>
+      <div><b data-i18n="exPremadeT">⚠️ 成品号（买一个现成账号）</b><span data-i18n="exPremade">商家给你一个已开通会员的账号和密码。不是你的账号，记录不在你手里，卖家可能找回、改密或二次出售，也可能因来源问题被封。</span></div>
+      <div><b data-i18n="exSharedT">🔴 共享 / 拼车（多人共用一个账号）</b><span data-i18n="exShared">几个人共用同一个会员账号，价格最便宜，但隐私互相可见，超人数或异地登录容易被踢下线、被封号，车主跑路就全没了。</span></div>
+      <div><b data-i18n="exShortT">🟠 短效号（只保几天）</b><span data-i18n="exShort">只保证几天内能用，到期或被封不补不退。适合临时尝鲜，别把重要资料和长期工作放在上面。</span></div>
+    </div>
+  </section>
   <div class="tabs" role="tablist">
     <button id="tabProducts" class="active" type="button" data-i18n="tabProducts">💰 商品最低价墙</button>
     <button id="tabChannels" type="button" data-i18n="tabChannels">🧭 渠道目录（带风险标注）</button>
@@ -90,7 +111,7 @@ footer li{margin:5px 0}
     <input type="search" id="q" data-i18n-ph="searchPh" placeholder="搜索商品 / 渠道 / 品类…">
     <select id="catSel" aria-label="category"></select>
     <select id="sortSel" aria-label="sort"></select>
-    <label class="toggle" id="hideWrap" hidden><input type="checkbox" id="hideHigh"> <span data-i18n="hideHigh">隐藏高风险</span></label>
+    <label class="toggle" id="hideWrap"><input type="checkbox" id="hideHigh"> <span data-i18n="hideHigh">隐藏高风险</span></label>
   </div>
   <p class="count" id="count"></p>
   <section class="grid" id="grid"></section>
@@ -119,7 +140,7 @@ const I18N = {
   sell3t:"只聚合，不卖货，不收款",sell3:"本站不下单、不代充、不收佣金，链接已去除返利/联盟推广参数。",
   notice:"⚠️ 数据更新于 2026-12-10，为当日快照；商家价格变动快，价格以商家结算页为准，本站不保证成交价。低价常对应短效/共享/成品号等特殊规格，下单前请看清规格与风险标注。",
   tabProducts:"💰 商品最低价墙",tabChannels:"🧭 渠道目录（带风险标注）",searchPh:"搜索商品 / 渠道 / 品类…",
-  hideHigh:"隐藏高风险",empty:"没有符合条件的条目，换个关键词或品类试试。",
+  hideHigh:"隐藏高风险 / 共享·成品号",empty:"没有符合条件的条目，换个关键词或品类试试。",
   allCats:"全部品类",sortPriceAsc:"价格：低 → 高",sortPriceDesc:"价格：高 → 低",sortName:"名称排序",sortRisk:"风险：高 → 低",
   lowest:"最低价",official:"官方价",source:"来源",viewSource:"查看来源 / 商家页 ↗",visit:"访问渠道 ↗",
   delinked:"⛔ 极高危：链接已剔除，仅作风险警示，勿付款",riskLabel:"风险标注",priceNote:"价格说明",
@@ -129,7 +150,13 @@ const I18N = {
   srcShuita:"水獭 shuita.xyz 公开报价聚合（2026-12-10 抓取，含手续费到手价口径）：",
   srcOther:"其余报价与渠道信息来自公开页面、论坛与频道预览的人工整理（2026-12-10），风险标注为整理者判断，不构成担保或推荐。",
   srcPrivacy:"本站为纯静态页面：无账号、无统计脚本、不收集个人信息。外链为第三方站点，交易风险自担，请优先官方渠道。",
-  lvExtreme:"⛔ 极高危",lvHigh:"🔴 高风险",lvMedhigh:"🟠 中高风险",lvMedium:"🟡 中风险",lvLow:"🟢 低风险"},
+  lvExtreme:"⛔ 极高危",lvHigh:"🔴 高风险",lvMedhigh:"🟠 中高风险",lvMedium:"🟡 中风险",lvLow:"🟢 低风险",
+  lastChecked:"最后核查",snapshotChecked:"快照核查日",formDirect:"✅ 直充·自己的账号",formTopup:"代充",formPremade:"⚠️ 成品号",formShared:"🔴 共享/拼车",formShort:"🟠 短效号",
+  exTitle:"先分清四种买法：直充 / 成品号 / 共享拼车 / 短效号",
+  exDirectT:"✅ 直充（充自己的账号）",exDirect:"商家把会员充到你自己的账号上，聊天记录和资料都保留，不用换号。风险相对最低，价格通常也最高；仍要看商家是否靠谱、质保多久。",
+  exPremadeT:"⚠️ 成品号（买一个现成账号）",exPremade:"商家给你一个已开通会员的账号和密码。不是你的账号，记录不在你手里，卖家可能找回、改密或二次出售，也可能因来源问题被封。",
+  exSharedT:"🔴 共享 / 拼车（多人共用一个账号）",exShared:"几个人共用同一个会员账号，价格最便宜，但隐私互相可见，超人数或异地登录容易被踢下线、被封号，车主跑路就全没了。",
+  exShortT:"🟠 短效号（只保几天）",exShort:"只保证几天内能用，到期或被封不补不退。适合临时尝鲜，别把重要资料和长期工作放在上面。"},
  en:{brandCn:"Price Radar",tagline:"AI subscriptions + membership top-ups: a wall of third-party lowest prices, and a channel directory with a specific risk note on every entry. Product name is provisional.",
   stProducts:"products with lowest prices",stChannels:"channels with risk notes",stHigh:"high-risk, flagged red",stDate:"data updated",
   sell1t:"A specific risk note on every channel",sell1:"Not generic warnings: follower counts, warranty length, DM-only trading, already-vanished sellers — spelled out per entry.",
@@ -137,7 +164,7 @@ const I18N = {
   sell3t:"Aggregation only — no selling, no payments",sell3:"We take no orders, do no top-ups and earn no commission; affiliate/referral parameters are stripped from links.",
   notice:"⚠️ Data updated 2026-12-10 (snapshot). Merchant prices change fast — the merchant checkout page prevails; no transaction price is guaranteed. Very low prices usually mean short-lived, shared or pre-made accounts: check the spec and risk note before paying.",
   tabProducts:"💰 Lowest-price wall",tabChannels:"🧭 Channel directory (risk notes)",searchPh:"Search products / channels / categories…",
-  hideHigh:"Hide high risk",empty:"Nothing matches — try another keyword or category.",
+  hideHigh:"Hide high-risk / shared & pre-made",empty:"Nothing matches — try another keyword or category.",
   allCats:"All categories",sortPriceAsc:"Price: low → high",sortPriceDesc:"Price: high → low",sortName:"Sort by name",sortRisk:"Risk: high → low",
   lowest:"lowest",official:"official",source:"Source",viewSource:"View source / merchant ↗",visit:"Visit channel ↗",
   delinked:"⛔ Extreme risk: link removed, warning only — do not pay",riskLabel:"Risk note (original Chinese)",priceNote:"Price note",
@@ -147,7 +174,14 @@ const I18N = {
   srcShuita:"Shuita (shuita.xyz) public quote aggregation, fetched 2026-12-10, prices incl. fees: ",
   srcOther:"Other quotes and channel info were manually compiled from public pages, forums and channel previews (2026-12-10). Risk notes are the compiler's judgement, not a guarantee or recommendation.",
   srcPrivacy:"Pure static page: no accounts, no analytics scripts, no personal data collected. External links are third-party sites; trade at your own risk and prefer official channels.",
-  lvExtreme:"⛔ Extreme",lvHigh:"🔴 High risk",lvMedhigh:"🟠 Medium-high",lvMedium:"🟡 Medium",lvLow:"🟢 Low"}
+  lvExtreme:"⛔ Extreme",lvHigh:"🔴 High risk",lvMedhigh:"🟠 Medium-high",lvMedium:"🟡 Medium",lvLow:"🟢 Low",
+  lastChecked:"Last checked",snapshotChecked:"snapshot check date",formDirect:"✅ Direct top-up · your own account",formTopup:"Top-up via seller",formPremade:"⚠️ Pre-made account",formShared:"🔴 Shared / group-buy seat",formShort:"🟠 Short-lived account",
+  riskEnNote:"English summary above; full note below is the original Chinese.",
+  exTitle:"Four ways to buy, explained: direct top-up / pre-made / shared / short-lived",
+  exDirectT:"✅ Direct top-up (your own account)",exDirect:"The seller adds the membership to your own account — your chats and data stay, no account switch. Lowest risk of the four and usually the priciest; still check the seller and warranty length.",
+  exPremadeT:"⚠️ Pre-made account (buy a ready account)",exPremade:"You get an account + password that already has membership. It is not your account: the seller can reclaim it, change the password or resell it, and it may be banned over its origin.",
+  exSharedT:"🔴 Shared / group-buy (many people, one account)",exShared:"Several buyers share one membership account. Cheapest, but everyone can see each other's activity, and logins from many places get you kicked or banned; if the organiser vanishes, so does your access.",
+  exShortT:"🟠 Short-lived account (days only)",exShort:"Only guaranteed for a few days; no replacement or refund when it expires or is banned. Fine for a quick trial — keep important work off it."}
 };
 let lang="zh", tab="products";
 const $=id=>document.getElementById(id);
@@ -155,6 +189,43 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const t=k=>I18N[lang][k]||k;
 const LV={extreme:"lvExtreme",high:"lvHigh",medhigh:"lvMedhigh",medium:"lvMedium",low:"lvLow"};
 const LVORD={extreme:0,high:1,medhigh:2,medium:3,low:4};
+const SNAPSHOT_DATE="2026-12-10";
+// Product form from name/spec keywords: shared/pre-made/short-lived are the risky forms.
+function formOf(x){
+  const s=(x.name+" "+(x.spec||""));
+  if(/共享|拼车|合租|车位/.test(s)) return "shared";
+  if(/成品号/.test(s)) return "premade";
+  if(/短效/.test(s)) return "short";
+  if(/直充/.test(s)) return "direct";
+  if(/代充/.test(s)) return "topup";
+  return "";
+}
+const FORMKEY={direct:"formDirect",topup:"formTopup",premade:"formPremade",shared:"formShared",short:"formShort"};
+// English structured risk summary from keyword mapping (no machine translation of the full note).
+function riskEnSummary(x){
+  const s=(x.risk||"")+" "+(x.desc||"");
+  const tags=[];
+  const add=(re,en)=>{if(re.test(s))tags.push(en);};
+  add(/共享|拼车|合租/,"shared account — ban / kick-out risk");
+  add(/成品号/,"pre-made account — seller may reclaim it");
+  add(/封号|封禁|被封/,"account may be banned");
+  add(/跑路|消失|失联/,"seller may vanish");
+  add(/诈骗|骗/,"scam reports / fraud risk");
+  add(/黑卡/,"black-card payment risk");
+  add(/电销卡|接码/,"telemarketing-SIM / code-receiving numbers");
+  add(/私信/,"DM-only trading, no storefront protection");
+  add(/无质保|不质保|无售后/,"no warranty");
+  add(/质保/,"warranty terms — check length in note");
+  add(/退款/,"refund uncertain — see note");
+  add(/远低于官方|低于官方|价格异常|低价/,"price far below official");
+  add(/新号|粉丝少|仅\d+粉丝|无店铺|个人卖家/,"new / low-follower seller, no shop guarantee");
+  add(/被踢|踢下线|掉线/,"may be kicked offline");
+  add(/找回|改密|二次出售/,"account may be reclaimed / resold");
+  add(/代充/,"seller top-up — check method & warranty");
+  add(/直充/,"direct top-up to your own account");
+  const lv={extreme:"Extreme risk",high:"High risk",medhigh:"Medium-high risk",medium:"Medium risk",low:"Low risk"}[x.level]||"Risk";
+  return lv+(tags.length?": "+[...new Set(tags)].join("; ")+".":".");
+}
 
 function catsOf(list,keyFn){
   const m=new Map();
@@ -170,15 +241,18 @@ function fillControls(){
   sortSel.innerHTML = tab==="products"
     ? '<option value="pa">'+esc(t("sortPriceAsc"))+'</option><option value="pd">'+esc(t("sortPriceDesc"))+'</option><option value="name">'+esc(t("sortName"))+"</option>"
     : '<option value="risk">'+esc(t("sortRisk"))+'</option><option value="name">'+esc(t("sortName"))+"</option>";
-  $("hideWrap").hidden = tab!=="channels";
+  $("hideWrap").hidden = false;
 }
 function productCard(x){
   const off = x.official ? '<div class="official">'+esc(t("official"))+" <s>"+esc(x.official)+"</s>"+
     (x.discount?'<span class="discount">'+esc(x.discount)+"</span>":"")+"</div>" : "";
   const link = x.url ? '<a class="btn" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer nofollow">'+esc(t("viewSource"))+"</a>" : "";
-  return '<article class="card"><div class="badges"><span class="badge board">'+esc(x.board)+'</span><span class="badge">'+esc(x.cat)+"</span></div>"+
+  const form=formOf(x);
+  const formBadge=form?'<span class="badge '+(form==="direct"?"form-direct":(form==="topup"?"":"form-risk"))+'">'+esc(t(FORMKEY[form]))+"</span>":"";
+  return '<article class="card"><div class="badges"><span class="badge board">'+esc(x.board)+'</span><span class="badge">'+esc(x.cat)+"</span>"+formBadge+"</div>"+
     "<h3>"+esc(x.name)+"</h3>"+
-    '<div class="price">'+esc(x.priceLabel)+' <small>'+esc(t("lowest"))+" · "+esc(x.date)+"</small></div>"+off+
+    '<div class="price">'+esc(x.priceLabel)+' <small>'+esc(t("lowest"))+"</small></div>"+
+    '<p class="checked">🕒 '+esc(t("lastChecked"))+": "+esc(x.date||SNAPSHOT_DATE)+"</p>"+off+
     (x.spec?'<p class="spec">'+esc(x.spec)+"</p>":"")+
     (x.meta?'<p class="meta">'+esc(x.meta)+"</p>":"")+
     '<p class="meta">'+esc(t("source"))+"："+esc(x.source)+"</p>"+link+"</article>";
@@ -187,19 +261,24 @@ function channelCard(x){
   const badges='<div class="badges"><span class="badge board">'+esc(x.board)+"</span>"+
     (x.platform?'<span class="badge">'+esc(x.platform)+"</span>":"")+
     x.cats.slice(0,4).map(c=>'<span class="badge">'+esc(c)+"</span>").join("")+"</div>";
-  const risk='<div class="risk lv-'+x.level+'"><b>'+esc(t(LV[x.level]))+" · "+esc(t("riskLabel"))+"</b>"+esc(x.risk||"—")+"</div>";
+  const risk='<div class="risk lv-'+x.level+'"><b>'+esc(t(LV[x.level]))+" · "+esc(t("riskLabel"))+"</b>"+
+    (lang==="en"?'<span class="en-summary">'+esc(riskEnSummary(x))+'</span><span class="orig-note">'+esc(t("riskEnNote"))+"</span>":"")+
+    esc(x.risk||"—")+"</div>";
   const foot = x.delinked
     ? '<p class="delink">'+esc(t("delinked"))+"</p>"
     : (x.url?'<a class="btn" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer nofollow">'+esc(t("visit"))+"</a>":"");
   return '<article class="card lv-'+x.level+'">'+badges+"<h3>"+esc(x.name)+"</h3>"+
     (x.desc?'<p class="spec">'+esc(x.desc)+"</p>":"")+
-    (x.priceNote?'<p class="meta">'+esc(t("priceNote"))+"："+esc(x.priceNote)+"</p>":"")+risk+foot+"</article>";
+    (x.priceNote?'<p class="meta">'+esc(t("priceNote"))+"："+esc(x.priceNote)+"</p>":"")+
+    '<p class="checked">🕒 '+esc(t("lastChecked"))+": "+SNAPSHOT_DATE+" ("+esc(t("snapshotChecked"))+")</p>"+risk+foot+"</article>";
 }
 function render(){
   const q=$("q").value.trim().toLowerCase(), cat=$("catSel").value, sort=$("sortSel").value;
   let list;
   if(tab==="products"){
+    const hideP=$("hideHigh").checked;
     list=DATA.products.filter(x=>(!cat||x.cat===cat)&&
+      (!hideP||!["shared","premade","short"].includes(formOf(x)))&&
       (!q||(x.name+" "+x.cat+" "+x.spec+" "+x.source).toLowerCase().includes(q)));
     const pv=x=>(x.price==null?Infinity:x.price);
     if(sort==="pa") list.sort((a,b)=>pv(a)-pv(b));
